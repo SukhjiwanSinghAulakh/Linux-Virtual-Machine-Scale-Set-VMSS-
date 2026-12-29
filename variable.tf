@@ -20,7 +20,7 @@ variable "virtual_machine_scale_sets" {
     admin_username = string
     public_key     = optional(string)
     admin_password = optional(string)
-    validation {
+    validation ={
     condition = alltrue([
     for vmss in values(var.virtual_machine_scale_sets) :
     (vmss.public_key != null) != (vmss.admin_password != null)
