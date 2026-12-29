@@ -10,13 +10,18 @@ resource "azurerm_linux_virtual_machine_scale_set" "vmss" {
   instances = each.value.instances
 
   admin_username                  = each.value.admin_username
-  disable_password_authentication = true
+  disable_password_authentication = each.value.admin_password == null
 
-  admin_ssh_key {
-    username   = each.value.admin_username
-    public_key = each.value.public_key
-  }
+    admin_password = each.value.admin_password
 
+    dynamic "admin_ssh_key" {
+    for_each = each.value.public_key != null ? [1] : []
+
+    content {
+        username   = each.value.admin_username
+        public_key = each.value.public_key
+    }
+    }
   source_image_reference {
     publisher = each.value.image.publisher
     offer     = each.value.image.offer

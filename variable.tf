@@ -18,8 +18,16 @@ variable "virtual_machine_scale_sets" {
     instances = number
 
     admin_username = string
-    public_key     = string
+    public_key     = optional(string)
+    admin_password = optional(string)
+    validation {
+    condition = alltrue([
+    for vmss in values(var.virtual_machine_scale_sets) :
+    (vmss.public_key != null) != (vmss.admin_password != null)
+    ])
 
+  error_message = "Provide either public_key or admin_password. Both cannot be provided or omitted."
+    }
     upgrade_mode = optional(string, "Manual")
 
     image = object({
