@@ -1,3 +1,4 @@
+
 variable "environment" {
   type = string
 
@@ -9,15 +10,35 @@ variable "environment" {
 
 variable "virtual_machine_scale_sets" {
   type = map(object({
-    resource_group_name = string
-    location            = string
-    name           = string
+    name                 = string
+    resource_group_name  = string
+    location             = string
+    virtual_network_name = string
+    subnet_name          = string
+
+    sku            = string
+    instances      = number
     admin_username = string
 
-    public_key     = optional(string)
     admin_password = optional(string)
+    public_key     = optional(string)
 
-    # Keep your other existing attributes here
+    upgrade_mode = string
+
+    image = object({
+      publisher = string
+      offer     = string
+      sku       = string
+      version   = string
+    })
+
+    os_disk = optional(object({
+      caching              = optional(string, "ReadWrite")
+      storage_account_type = optional(string, "Standard_LRS")
+      disk_size_gb         = optional(number, 30)
+    }), {})
+
+    tags = optional(map(string), {})
   }))
 
   validation {

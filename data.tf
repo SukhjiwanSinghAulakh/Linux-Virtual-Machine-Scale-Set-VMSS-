@@ -1,3 +1,4 @@
+
 data "azurerm_resource_group" "rg" {
   for_each = var.virtual_machine_scale_sets
 
