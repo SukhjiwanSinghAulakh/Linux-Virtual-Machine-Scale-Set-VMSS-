@@ -9,6 +9,8 @@ variable "environment" {
 
 variable "virtual_machine_scale_sets" {
   type = map(object({
+    resource_group_name = string
+    location            = string
     name           = string
     admin_username = string
 
