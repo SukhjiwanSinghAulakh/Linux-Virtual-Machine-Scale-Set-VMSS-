@@ -1,0 +1,52 @@
+resource "azurerm_linux_virtual_machine_scale_set" "vmss" {
+  for_each = var.virtual_machine_scale_sets
+
+  name = "${lower(var.environment)}-vmss-${each.value.name}"
+
+  resource_group_name = data.azurerm_resource_group.rg[each.key].name
+  location            = each.value.location
+
+  sku       = each.value.sku
+  instances = each.value.instances
+
+  admin_username                  = each.value.admin_username
+  disable_password_authentication = true
+
+  admin_ssh_key {
+    username   = each.value.admin_username
+    public_key = each.value.public_key
+  }
+
+  source_image_reference {
+    publisher = each.value.image.publisher
+    offer     = each.value.image.offer
+    sku       = each.value.image.sku
+    version   = each.value.image.version
+  }
+
+  os_disk {
+    caching              = each.value.os_disk.caching
+    storage_account_type = each.value.os_disk.storage_account_type
+    disk_size_gb         = each.value.os_disk.disk_size_gb
+  }
+
+  network_interface {
+    name    = "${lower(var.environment)}-nic-${each.value.name}"
+    primary = true
+
+    ip_configuration {
+      name      = "internal"
+      primary   = true
+      subnet_id = data.azurerm_subnet.subnet[each.key].id
+    }
+  }
+
+  upgrade_mode = each.value.upgrade_mode
+
+  tags = merge(
+    each.value.tags,
+    {
+      Environment = upper(var.environment)
+    }
+  )
+}
