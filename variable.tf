@@ -14,7 +14,7 @@ variable "virtual_machine_scale_sets" {
     resource_group_name  = string
     location             = string
     virtual_network_name = string
-    location             = string
+  
     subnet_name          = string
 
     sku            = string
