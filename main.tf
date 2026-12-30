@@ -8,7 +8,10 @@ resource "azurerm_linux_virtual_machine_scale_set" "vmss" {
 
   sku       = each.value.sku
   instances = each.value.instances
-
+    # Enable System Assigned Managed Identity
+  identity {
+    type = "SystemAssigned"
+  }
   admin_username                  = each.value.admin_username
   disable_password_authentication = each.value.admin_password == null
 
@@ -54,4 +57,18 @@ resource "azurerm_linux_virtual_machine_scale_set" "vmss" {
       Environment = upper(var.environment)
     }
   )
+}
+
+resource "azurerm_role_assignment" "vmss_kv" {
+  for_each = var.private_key_vaults
+
+  scope = data.azurerm_key_vault.kv[each.key].id
+
+  role_definition_name = "Key Vault Secrets User"
+
+  principal_id = azurerm_linux_virtual_machine_scale_set.vmss[
+    each.value.vmss_key
+  ].identity[0].principal_id
+
+  principal_type = "ServicePrincipal"
 }

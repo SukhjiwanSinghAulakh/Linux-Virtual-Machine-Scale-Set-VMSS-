@@ -51,3 +51,18 @@ variable "virtual_machine_scale_sets" {
     error_message = "Provide either public_key or admin_password. Both cannot be provided or omitted."
   }
 }
+
+variable "private_key_vaults" {
+  description = "Key Vault access configuration for VMSS"
+
+  type = map(object({
+
+    key_vault_name                = string
+    key_vault_resource_group_name = string
+
+    vmss_key = string
+
+  }))
+
+  default = {}
+}
